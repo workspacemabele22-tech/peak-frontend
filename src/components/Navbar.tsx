@@ -1,35 +1,50 @@
 import React from 'react';
+import { Bars3Icon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
 
 interface NavbarProps {
   onToggleSidebar: () => void;
+  onToggleSidebarCollapse: () => void;
+  sidebarCollapsed: boolean;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
+const Navbar: React.FC<NavbarProps> = ({ 
+  onToggleSidebar, 
+  onToggleSidebarCollapse, 
+  sidebarCollapsed 
+}) => {
   const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    toast.success('Logged out successfully');
+  };
 
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200 px-4 py-3">
       <div className="flex items-center justify-between">
-        {/* Left side - Hamburger menu */}
-        <div className="flex items-center">
+        {/* Left side - Hamburger menus */}
+        <div className="flex items-center space-x-2">
+          {/* Mobile hamburger */}
           <button
             onClick={onToggleSidebar}
             className="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 lg:hidden"
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Bars3Icon className="h-6 w-6" />
           </button>
           
-          {/* Desktop hamburger for sidebar toggle */}
+          {/* Desktop collapse toggle */}
           <button
-            onClick={onToggleSidebar}
-            className="hidden lg:block p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+            onClick={onToggleSidebarCollapse}
+            className="hidden lg:flex p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            {sidebarCollapsed ? (
+              <ChevronRightIcon className="h-6 w-6" />
+            ) : (
+              <ChevronLeftIcon className="h-6 w-6" />
+            )}
           </button>
         </div>
 
@@ -48,7 +63,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
             </div>
             
             <button
-              onClick={logout}
+              onClick={handleLogout}
               className="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
             >
               Logout

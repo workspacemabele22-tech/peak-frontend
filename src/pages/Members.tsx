@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { dataService } from '../services/dataService';
 import { ErrorHandler } from '../utils/errorHandler';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 interface Member {
   id: number;
@@ -51,10 +53,10 @@ const Members: React.FC = () => {
         dataService.getWings(),
         dataService.getTeams()
       ]);
-      setMembers(membersData);
-      setChapters(chaptersData);
-      setWings(wingsData);
-      setTeams(teamsData);
+      setMembers(Array.isArray(membersData) ? membersData : []);
+      setChapters(Array.isArray(chaptersData) ? chaptersData : []);
+      setWings(Array.isArray(wingsData) ? wingsData : []);
+      setTeams(Array.isArray(teamsData) ? teamsData : []);
     } catch (err) {
       ErrorHandler.showError(ErrorHandler.handle(err));
     } finally {
@@ -97,7 +99,7 @@ const Members: React.FC = () => {
 
   if (loading) {
     return <div className="flex justify-center items-center h-64">
-      <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+      <LoadingSpinner size="lg" text="Loading members..." />
     </div>;
   }
 
@@ -227,7 +229,7 @@ const Members: React.FC = () => {
 
       <div className="bg-white shadow overflow-hidden sm:rounded-md">
         <ul className="divide-y divide-gray-200">
-          {members.map((member) => (
+          {members && members.length > 0 ? members.map((member) => (
             <li key={member.id} className="px-6 py-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -250,7 +252,11 @@ const Members: React.FC = () => {
                 </div>
               </div>
             </li>
-          ))}
+          )) : (
+            <li className="px-6 py-4 text-center text-gray-500">
+              No members found
+            </li>
+          )}
         </ul>
       </div>
     </div>

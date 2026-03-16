@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { dataService } from '../services/dataService';
 import { ErrorHandler } from '../utils/errorHandler';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 const Dashboard: React.FC = () => {
   const [stats, setStats] = useState({
@@ -24,14 +26,15 @@ const Dashboard: React.FC = () => {
         ]);
 
         setStats({
-          chapters: chapters.length,
-          wings: wings.length,
-          teams: teams.length,
-          programs: programs.length,
-          members: members.length
+          chapters: Array.isArray(chapters) ? chapters.length : 0,
+          wings: Array.isArray(wings) ? wings.length : 0,
+          teams: Array.isArray(teams) ? teams.length : 0,
+          programs: Array.isArray(programs) ? programs.length : 0,
+          members: Array.isArray(members) ? members.length : 0
         });
       } catch (err) {
-        ErrorHandler.showError(ErrorHandler.handle(err));
+        const error = ErrorHandler.handle(err);
+        toast.error(error.message);
       } finally {
         setLoading(false);
       }
@@ -43,7 +46,7 @@ const Dashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+        <LoadingSpinner size="lg" text="Loading dashboard..." />
       </div>
     );
   }

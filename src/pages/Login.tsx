@@ -24,7 +24,7 @@ const Login: React.FC = () => {
     try {
       await login(email, password);
       toast.success('Login successful!');
-      navigate('/');
+      navigate('/admin/dashboard');
     } catch (err) {
       console.error('Login error:', err);
       const apiError = ErrorHandler.handle(err);

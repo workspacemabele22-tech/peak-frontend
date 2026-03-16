@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { dataService } from '../services/dataService';
 import { ErrorHandler } from '../utils/errorHandler';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 interface Program {
   id: number;
@@ -29,9 +31,10 @@ const Programs: React.FC = () => {
   const fetchPrograms = async () => {
     try {
       const data = await dataService.getPrograms();
-      setPrograms(data);
+      setPrograms(Array.isArray(data) ? data : []);
     } catch (err) {
-      ErrorHandler.showError(ErrorHandler.handle(err));
+      const error = ErrorHandler.handle(err);
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -42,15 +45,18 @@ const Programs: React.FC = () => {
     try {
       if (editingProgram) {
         await dataService.updateProgram(editingProgram.id, formData);
+        toast.success('Program updated successfully');
       } else {
         await dataService.createProgram(formData);
+        toast.success('Program created successfully');
       }
       await fetchPrograms();
       setShowForm(false);
       setEditingProgram(null);
       setFormData({ name: '', description: '', start_date: '', end_date: '' });
     } catch (err) {
-      ErrorHandler.showError(ErrorHandler.handle(err));
+      const error = ErrorHandler.handle(err);
+      toast.error(error.message);
     }
   };
 
@@ -69,16 +75,18 @@ const Programs: React.FC = () => {
     if (confirm('Are you sure you want to delete this program?')) {
       try {
         await dataService.deleteProgram(id);
+        toast.success('Program deleted successfully');
         await fetchPrograms();
       } catch (err) {
-        ErrorHandler.showError(ErrorHandler.handle(err));
+        const error = ErrorHandler.handle(err);
+        toast.error(error.message);
       }
     }
   };
 
   if (loading) {
     return <div className="flex justify-center items-center h-64">
-      <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+      <LoadingSpinner size="lg" text="Loading programs..." />
     </div>;
   }
 
@@ -167,7 +175,7 @@ const Programs: React.FC = () => {
 
       <div className="bg-white shadow overflow-hidden sm:rounded-md">
         <ul className="divide-y divide-gray-200">
-          {programs.map((program) => (
+          {programs && programs.length > 0 ? programs.map((program) => (
             <li key={program.id} className="px-6 py-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -193,7 +201,11 @@ const Programs: React.FC = () => {
                 </div>
               </div>
             </li>
-          ))}
+          )) : (
+            <li className="px-6 py-4 text-center text-gray-500">
+              No programs found
+            </li>
+          )}
         </ul>
       </div>
     </div>
